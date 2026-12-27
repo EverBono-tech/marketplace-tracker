@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from .db import DEFAULT_DB_PATH, TrackerDB
+from .db import DEFAULT_DB_PATH, DEFAULT_DEMO_DB_PATH, TrackerDB, check_demo_db_target
 from .digest import generate_digest, render_digest_markdown
 from .models import VALID_RADIUS_UNITS, VALID_STATUSES
 from .parser import parse_csv_listings, parse_pasted_listings
@@ -103,13 +103,17 @@ def cmd_demo(args: argparse.Namespace) -> int:
     fb_file = FIXTURES_DIR / "sample_facebook_manual.txt"
 
     db_path = Path(args.db)
-    if args.reset and db_path.exists():
-        for suffix in ("", "-wal", "-shm"):
-            p = Path(str(db_path) + suffix)
-            if p.exists():
-                p.unlink()
+    allowed, is_existing_demo, reason = check_demo_db_target(db_path)
+    if not allowed:
+        print(f"Error: {reason}. Please choose a new demo database path.", file=sys.stderr)
+        return 1
 
     with TrackerDB(db_path) as db:
+        if not is_existing_demo:
+            db.mark_as_demo_db()
+        elif args.reset:
+            db.reset_demo_data()
+
         for label, path in (("Batch 1 CSV", batch1), ("Batch 2 CSV", batch2)):
             e, w, err = parse_csv_listings(path.read_text(encoding="utf-8-sig"))
             s = db.import_batch(e)
@@ -373,13 +377,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--db",
-        default=str(DEFAULT_DB_PATH),
-        help="Path to local SQLite database (default: data/marketplace.db).",
+        default=None,
+        help="Path to local SQLite database (default: data/marketplace.db; demo defaults to data/marketplace-demo.db).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_demo = sub.add_parser("demo", help="Load fictional fixtures and print a digest.")
-    p_demo.add_argument("--reset", action="store_true", help="Delete the target DB before loading demo fixtures.")
+    p_demo.add_argument("--reset", action="store_true", help="Transactionally rebuild a marked demo DB before loading fixtures (refuses ordinary/unmarked DBs).")
     p_demo.add_argument("--with-watchlists", action="store_true", help="Also load synthetic watchlists, Facebook manual sample, and synthetic eBay snapshots.")
     p_demo.add_argument("--since", help="Digest start date YYYY-MM-DD (default: 2026-12-20).")
     p_demo.set_defaults(func=cmd_demo)
@@ -477,4 +481,6 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[list[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.db is None:
+        args.db = str(DEFAULT_DEMO_DB_PATH if args.command == "demo" else DEFAULT_DB_PATH)
     return int(args.func(args))
