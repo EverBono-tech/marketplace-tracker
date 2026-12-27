@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marketplace Tracker (Local MVP)</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>Marketplace Tracker</h1>
+        <p class="subtitle">Local-only, source-neutral listings &middot; ZIP watchlists (no GPS) &middot; no scraping or logins</p>
+      </div>
+      <div class="stats" id="stats-bar" aria-live="polite">
+        <span class="stat-pill"><strong id="stat-total">0</strong> tracked</span>
+        <span class="stat-pill"><strong id="stat-watchlists">0</strong> watchlists</span>
+        <span class="stat-pill"><strong id="stat-fav">0</strong> favorites</span>
+        <span class="stat-pill"><strong id="stat-watch">0</strong> watching</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Views">
+    <div class="container tabs-inner">
+      <button type="button" class="tab-btn active" data-tab="listings">Listings</button>
+      <button type="button" class="tab-btn" data-tab="watchlists">Watchlists &amp; Sources</button>
+      <button type="button" class="tab-btn" data-tab="import">Import</button>
+      <button type="button" class="tab-btn" data-tab="digest">Digest</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <aside class="demo-notice" role="note" aria-label="Demo notice and disclaimer">
+      <strong>Demo notice:</strong> Independent project — not affiliated with Meta/Facebook or eBay.
+      Fixtures are fictional and refreshes are simulated; Facebook is manual-only and any future live source requires authorized access.
+      Prices, distance, availability, and status may be incomplete or stale — verify at the source.
+      Not an endorsement, valuation, or guarantee. Do not enter or commit personal data, account details, tokens, or private listings.
+    </aside>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Listings View -->
+    <section id="view-listings" class="view active">
+      <form id="filter-form" class="card filter-bar">
+        <input id="filter-q" type="search" placeholder="Search title, notes, area, or source..." aria-label="Search listings">
+        <select id="filter-status" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+        </select>
+        <select id="filter-source" aria-label="Filter by source">
+          <option value="all">All sources</option>
+          <option value="__unknown__">Unknown source</option>
+        </select>
+        <input id="filter-area" type="text" placeholder="Coarse area..." aria-label="Filter by coarse area">
+        <select id="filter-sort" aria-label="Sort listings">
+          <option value="recent">Sort: recently seen</option>
+          <option value="newest_listed">Sort: newest listed</option>
+          <option value="price_asc">Sort: price low to high</option>
+          <option value="price_desc">Sort: price high to low</option>
+          <option value="favorites">Sort: favorites first</option>
+          <option value="title">Sort: title A–Z</option>
+        </select>
+        <label class="checkbox-label">
+          <input id="filter-fav" type="checkbox"> Favorites only
+        </label>
+        <label class="checkbox-label">
+          <input id="filter-archived" type="checkbox" checked> Include archived
+        </label>
+        <button type="button" id="filter-reset" class="btn btn-ghost">Reset</button>
+      </form>
+
+      <div id="listings-meta" class="list-meta"></div>
+      <div id="listings-container" class="listings-grid"></div>
+    </section>
+
+    <!-- Watchlists & Source Freshness View -->
+    <section id="view-watchlists" class="view">
+      <div class="import-grid">
+        <div class="card">
+          <h2 id="wl-form-heading">New Saved Watchlist</h2>
+          <p class="hint">
+            Save named local watchlists by region using editable ZIP/postal code, radius, keywords, and price cap.
+            <strong>No GPS coordinates are stored</strong>, and distances are never invented.
+          </p>
+          <form id="wl-form" class="wl-form">
+            <input type="hidden" id="wl-edit-id">
+            <div class="form-grid-2">
+              <label class="inline-field">Watchlist name *
+                <input id="wl-name" type="text" required placeholder="e.g. North Coffee Gear">
+              </label>
+              <label class="inline-field">Region label
+                <input id="wl-region" type="text" placeholder="e.g. North Synthetic Region">
+              </label>
+              <label class="inline-field">Country (2-letter ISO)
+                <input id="wl-country" type="text" maxlength="2" placeholder="US">
+              </label>
+              <label class="inline-field">ZIP / postal code
+                <input id="wl-postal" type="text" placeholder="00010 (placeholder)">
+              </label>
+              <label class="inline-field">Radius
+                <input id="wl-radius" type="number" step="0.5" min="0.5" max="500" placeholder="20">
+              </label>
+              <label class="inline-field">Radius unit
+                <select id="wl-unit">
+                  <option value="mi">mi</option>
+                  <option value="km">km</option>
+                </select>
+              </label>
+              <label class="inline-field">Keywords (comma-separated)
+                <input id="wl-keywords" type="text" placeholder="grinder, espresso">
+              </label>
+              <label class="inline-field">Source filter (optional)
+                <input id="wl-source" type="text" placeholder="leave blank for all">
+              </label>
+              <label class="inline-field">Price cap
+                <input id="wl-max-price" type="text" placeholder="e.g. 200">
+              </label>
+              <label class="inline-field">Cap currency
+                <input id="wl-currency" type="text" maxlength="3" placeholder="USD">
+              </label>
+              <label class="inline-field">Refresh interval (min)
+                <input id="wl-interval" type="number" min="15" max="10080" value="60">
+              </label>
+              <label class="checkbox-label wl-enabled-row">
+                <input id="wl-enabled" type="checkbox" checked> Enabled
+              </label>
+            </div>
+            <div class="form-row">
+              <div class="btn-group">
+                <button type="submit" class="btn btn-primary" id="wl-save-btn">Save watchlist</button>
+                <button type="button" class="btn btn-ghost hidden" id="wl-cancel-btn">Cancel edit</button>
+              </div>
+              <button type="button" class="btn btn-secondary" id="wl-load-demo">Load synthetic watchlists</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Saved Watchlists</h2>
+          <div id="wl-list" class="wl-list"></div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="section-header-row">
+          <h2>Source Freshness &amp; Last Sync Status</h2>
+          <button type="button" class="btn btn-ghost btn-small" id="sources-refresh">Refresh status</button>
+        </div>
+        <p class="hint">Stale, error, never-synced, and manual-only states are always shown explicitly — never hidden.</p>
+        <div id="sources-container" class="sources-list"></div>
+      </div>
+
+      <div class="card section-gap">
+        <h3>Scheduled Refresh Plan (Design-Only)</h3>
+        <p class="hint">Computes due/scheduled/backoff jobs without polling external sites. <code>facebook-marketplace</code> is always <strong>manual-only</strong>.</p>
+        <div id="refresh-plan-container" class="sources-list"></div>
+      </div>
+    </section>
+
+    <!-- Import View -->
+    <section id="view-import" class="view">
+      <div class="import-grid">
+        <div class="card">
+          <h2>Paste Listing Details</h2>
+          <p class="hint">
+            Supports <code>Key: value</code> lines or short freeform snippets. Separate multiple listings with <code>---</code>.
+            Personal/contact fields and GPS coordinates are automatically ignored.
+          </p>
+          <label for="paste-input" class="field-label">Pasted text</label>
+          <textarea id="paste-input" rows="8" placeholder="Title: Cast Iron Skillet 10 inch&#10;Source: local-board&#10;Link: https://local-board.example.test/listings/2001&#10;Price: $35 CAD&#10;Area: Eastside&#10;Listed: 2026-12-24&#10;Notes: Seasoned per listing description."></textarea>
+          <div class="form-row">
+            <label class="inline-field">Seen date
+              <input id="paste-seen" type="date">
+            </label>
+            <button type="button" id="paste-submit" class="btn btn-primary">Import pasted text</button>
+          </div>
+          <div id="paste-result" class="import-result hidden"></div>
+
+          <hr class="divider">
+          <h3>Facebook Marketplace — Manual Capture (Observed Only)</h3>
+          <p class="hint">
+            Manual share/paste/import only. Marks records as <strong>observed</strong> and updates capture timestamps.
+            No burner accounts, logins, scraping, or auto-polling.
+          </p>
+          <textarea id="fb-input" rows="5" placeholder="Title: Fictional Workbench Vise&#10;Link: https://facebook.example.test/marketplace/item/900001&#10;Price: $55 USD&#10;Area: Coastal Synthetic Zone&#10;Notes: Shared manually; distance unknown."></textarea>
+          <div class="form-row">
+            <label class="inline-field">Seen date
+              <input id="fb-seen" type="date">
+            </label>
+            <button type="button" id="fb-submit" class="btn btn-secondary">Capture observed Facebook listing</button>
+          </div>
+          <div id="fb-result" class="import-result hidden"></div>
+        </div>
+
+        <div class="card">
+          <h2>Import CSV</h2>
+          <p class="hint">
+            Supports <code>title</code>, <code>source</code>, <code>url</code>, <code>price</code>, <code>currency</code>, <code>coarse_area</code>, <code>listed_at</code>, <code>seen_at</code>, <code>distance_value</code>, <code>distance_unit</code>, <code>delivery_option</code>, <code>status</code>, <code>favorite</code>, <code>notes</code>.
+          </p>
+          <label for="csv-file" class="field-label">Choose local CSV file</label>
+          <input id="csv-file" type="file" accept=".csv,text/csv">
+          <div class="form-row">
+            <label class="inline-field">Seen date fallback
+              <input id="csv-seen" type="date">
+            </label>
+            <button type="button" id="csv-submit" class="btn btn-primary">Import CSV</button>
+          </div>
+          <div id="csv-result" class="import-result hidden"></div>
+
+          <hr class="divider">
+          <h3>SYNTHETIC eBay Browse Local Pickup Fake</h3>
+          <p class="hint">
+            <span class="badge badge-synthetic">SYNTHETIC ONLY</span>
+            Offline fixture provider implementing the 5-parameter local pickup filter contract
+            (<a href="https://developer.ebay.com/api-docs/buy/ref-buy-browse-filters.html" target="_blank" rel="noopener noreferrer">official docs</a>).
+            Zero live eBay API calls.
+          </p>
+          <div class="form-grid-2">
+            <label class="inline-field">Fixture snapshot
+              <select id="ebay-snapshot">
+                <option value="initial">initial (initial local pickup batch)</option>
+                <option value="update">update (price drops + new item)</option>
+              </select>
+            </label>
+            <label class="inline-field">Simulate transient failures (tests backoff)
+              <input id="ebay-sim-fail" type="number" min="0" max="5" value="0">
+            </label>
+          </div>
+          <div class="form-row">
+            <button type="button" id="ebay-run" class="btn btn-secondary">Run synthetic eBay refresh</button>
+          </div>
+          <div id="ebay-result" class="import-result hidden"></div>
+
+          <hr class="divider">
+          <h3>Try Fictional CSV Demo Data</h3>
+          <p class="hint">Loads the base fictional CSV snapshots and sample paste file from <code>fixtures/</code>.</p>
+          <button type="button" id="demo-load" class="btn btn-ghost">Load fictional CSV demo fixtures</button>
+          <div id="demo-result" class="import-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Digest View -->
+    <section id="view-digest" class="view">
+      <div class="card digest-controls">
+        <label class="inline-field">Since date
+          <input id="digest-since" type="date">
+        </label>
+        <label class="checkbox-label">
+          <input id="digest-archived" type="checkbox"> Include archived
+        </label>
+        <button type="button" id="digest-refresh" class="btn btn-primary">Refresh digest</button>
+        <button type="button" id="digest-copy" class="btn btn-secondary">Copy Markdown</button>
+        <span id="digest-stale-banner" class="badge badge-danger hidden"></span>
+      </div>
+
+      <div class="subtabs" role="tablist" aria-label="Digest sections">
+        <button type="button" class="subtab-btn active" data-dtab="nearby">New nearby</button>
+        <button type="button" class="subtab-btn" data-dtab="drops">Price drops</button>
+        <button type="button" class="subtab-btn" data-dtab="watching">Watching</button>
+        <button type="button" class="subtab-btn" data-dtab="freshness">Source freshness</button>
+        <button type="button" class="subtab-btn" data-dtab="unknowns">Unknowns</button>
+      </div>
+
+      <div id="digest-content" class="card digest-card"></div>
+
+      <details class="card digest-raw">
+        <summary>Markdown output</summary>
+        <pre id="digest-markdown"></pre>
+      </details>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

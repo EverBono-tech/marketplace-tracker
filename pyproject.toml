@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marketplace-tracker"
+version = "0.1.0"
+description = "Local-first, source-neutral tracker for secondhand marketplace listings."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+marketplace-tracker = "marketplace_tracker.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["marketplace_tracker*"]

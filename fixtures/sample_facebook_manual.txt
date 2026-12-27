@@ -1,0 +1,11 @@
+Title: Fictional Workbench Vise 5-Inch
+Source: facebook-marketplace
+Link: https://facebook.example.test/marketplace/item/900001?utm_source=manual_share
+Price: $55 USD
+Area: Coastal Synthetic Zone
+Listed: 2026-12-25
+Seen: 2026-12-26
+Status: watching
+Favorite: yes
+Notes: Manually pasted share example (observed). Distance intentionally unknown.
+Seller: Ignored Fictional Seller

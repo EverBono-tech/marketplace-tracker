@@ -1,0 +1,9 @@
+title,source,url,price,currency,coarse_area,listed_at,seen_at,status,favorite,notes
+Conical Burr Espresso Grinder,local-board,https://local-board.example.test/listings/1001,180,CAD,Riverdale,2026-12-18,2026-12-20,watching,true,Includes dosing cup and spare burr set per listing.
+Steel Gravel Bike (Medium),classifieds-example,https://classifieds.example.test/items/gravel-204?utm_source=digest,650,CAD,West End,2026-12-19,2026-12-20,considering,true,Check frame size and brake pad wear if still available.
+Solid Oak Bookshelf 5-Tier,community-swap,,95,CAD,Northside,2026-12-17,2026-12-20,new,false,No link provided in original note.
+Articulated Brass Desk Lamp,thrift-board,https://thrift-board.example.test/p/4481,30,USD,Midtown,2026-12-20,2026-12-21,new,false,Warm bulb mentioned; check plug type.
+Ceramic Pour-Over Dripper Set,local-board,https://local-board.example.test/listings/1015,25,,Eastside,,2026-12-21,new,false,Currency and posted date omitted in source post.
+Cardboard Moving Boxes (12 pack),community-swap,https://community-swap.example.test/free/882,0,CAD,Harbor District,2026-12-21,2026-12-21,new,false,Free pickup batch.
+Foldable Camping Chair,classifieds-example,https://classifieds.example.test/items/chair-77,,CAD,,2026-12-15,2026-12-21,new,false,Price and coarse area missing.
+Steel Gravel Bike (Medium),classifieds-example,https://classifieds.example.test/items/gravel-204?utm_medium=share&ref=card,650,CAD,West End,2026-12-19,2026-12-21,new,false,Duplicate with tracking params to verify dedupe.

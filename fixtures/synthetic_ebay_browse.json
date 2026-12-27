@@ -1,0 +1,116 @@
+{
+  "_notice": "SYNTHETIC FICTIONAL FIXTURE — NOT LIVE EBAY DATA. Models eBay Buy Browse local pickup response fields without calling any API.",
+  "doc_reference": "https://developer.ebay.com/api-docs/buy/ref-buy-browse-filters.html",
+  "source": "ebay-browse-synthetic",
+  "snapshots": {
+    "initial": [
+      {
+        "itemId": "syn-ebay-101",
+        "title": "Synthetic Single-Dose Espresso Grinder",
+        "url": "https://ebay-synthetic.example.test/itm/syn-ebay-101?utm_source=fixture",
+        "price": 175,
+        "currency": "USD",
+        "coarse_area": "North Synthetic Zone",
+        "pickup_postal_code": "00010",
+        "listed_at": "2026-12-23",
+        "seen_at": "2026-12-24",
+        "distance_value": 6.4,
+        "distance_unit": "mi",
+        "delivery_option": "SELLER_ARRANGED_LOCAL_PICKUP",
+        "notes": "SYNTHETIC FIXTURE: countertop grinder example within local pickup radius."
+      },
+      {
+        "itemId": "syn-ebay-102",
+        "title": "Synthetic Electric Gooseneck Kettle",
+        "url": "https://ebay-synthetic.example.test/itm/syn-ebay-102",
+        "price": 62,
+        "currency": "USD",
+        "coarse_area": "North Synthetic Zone",
+        "pickup_postal_code": "00010",
+        "listed_at": "2026-12-24",
+        "seen_at": "2026-12-24",
+        "distance_value": null,
+        "distance_unit": null,
+        "delivery_option": "SELLER_ARRANGED_LOCAL_PICKUP",
+        "notes": "SYNTHETIC FIXTURE: distance intentionally omitted to test distance-unknown handling."
+      },
+      {
+        "itemId": "syn-ebay-201",
+        "title": "Synthetic Commuter Hybrid Bike",
+        "url": "https://ebay-synthetic.example.test/itm/syn-ebay-201",
+        "price": 480,
+        "currency": "USD",
+        "coarse_area": "Coastal Synthetic Zone",
+        "pickup_postal_code": "00020",
+        "listed_at": "2026-12-22",
+        "seen_at": "2026-12-24",
+        "distance_value": 14.2,
+        "distance_unit": "mi",
+        "delivery_option": "SELLER_ARRANGED_LOCAL_PICKUP",
+        "notes": "SYNTHETIC FIXTURE: hybrid bike example within coastal radius."
+      },
+      {
+        "itemId": "syn-ebay-202",
+        "title": "Synthetic Cordless Drill Kit",
+        "url": "https://ebay-synthetic.example.test/itm/syn-ebay-202",
+        "price": 120,
+        "currency": "USD",
+        "coarse_area": "Coastal Synthetic Outer",
+        "pickup_postal_code": "00020",
+        "listed_at": "2026-12-21",
+        "seen_at": "2026-12-24",
+        "distance_value": 42.0,
+        "distance_unit": "mi",
+        "delivery_option": "SELLER_ARRANGED_LOCAL_PICKUP",
+        "notes": "SYNTHETIC FIXTURE: outside 30 mi radius to verify filtering."
+      }
+    ],
+    "update": [
+      {
+        "itemId": "syn-ebay-101",
+        "title": "Synthetic Single-Dose Espresso Grinder",
+        "url": "https://ebay-synthetic.example.test/itm/syn-ebay-101?fbclid=synthetic-dup",
+        "price": 149,
+        "currency": "USD",
+        "coarse_area": "North Synthetic Zone",
+        "pickup_postal_code": "00010",
+        "listed_at": "2026-12-23",
+        "seen_at": "2026-12-26",
+        "distance_value": 6.4,
+        "distance_unit": "mi",
+        "delivery_option": "SELLER_ARRANGED_LOCAL_PICKUP",
+        "notes": "SYNTHETIC FIXTURE: price drop snapshot."
+      },
+      {
+        "itemId": "syn-ebay-201",
+        "title": "Synthetic Commuter Hybrid Bike",
+        "url": "https://ebay-synthetic.example.test/itm/syn-ebay-201",
+        "price": 430,
+        "currency": "USD",
+        "coarse_area": "Coastal Synthetic Zone",
+        "pickup_postal_code": "00020",
+        "listed_at": "2026-12-22",
+        "seen_at": "2026-12-26",
+        "distance_value": 14.2,
+        "distance_unit": "mi",
+        "delivery_option": "SELLER_ARRANGED_LOCAL_PICKUP",
+        "notes": "SYNTHETIC FIXTURE: second price observation (drop)."
+      },
+      {
+        "itemId": "syn-ebay-103",
+        "title": "Synthetic Manual Espresso Lever",
+        "url": "https://ebay-synthetic.example.test/itm/syn-ebay-103",
+        "price": 195,
+        "currency": "USD",
+        "coarse_area": "North Synthetic Zone",
+        "pickup_postal_code": "00010",
+        "listed_at": "2026-12-26",
+        "seen_at": "2026-12-26",
+        "distance_value": 11.8,
+        "distance_unit": "mi",
+        "delivery_option": "SELLER_ARRANGED_LOCAL_PICKUP",
+        "notes": "SYNTHETIC FIXTURE: newly seen item inside radius."
+      }
+    ]
+  }
+}

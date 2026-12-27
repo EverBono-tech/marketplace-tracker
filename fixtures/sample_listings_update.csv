@@ -1,0 +1,7 @@
+title,source,url,price,currency,coarse_area,listed_at,seen_at,status,favorite,notes
+Conical Burr Espresso Grinder,local-board,https://local-board.example.test/listings/1001?utm_source=repost,145,CAD,Riverdale,2026-12-18,2026-12-25,new,false,Price lowered in updated snapshot.
+Steel Gravel Bike (Medium),classifieds-example,https://classifieds.example.test/items/gravel-204?fbclid=demo123,590,CAD,West End,2026-12-19,2026-12-26,new,false,Second price observation with tracking param.
+Articulated Brass Desk Lamp,thrift-board,https://thrift-board.example.test/p/4481,35,USD,Midtown,2026-12-20,2026-12-25,new,false,Minor price bump observed.
+Solid Oak Bookshelf 5-Tier,community-swap,https://community-swap.example.test/items/bookshelf-309,95,CAD,Northside,2026-12-17,2026-12-26,new,false,Same bookshelf now includes a source link.
+Dual-Motor Standing Desk Frame,local-board,https://local-board.example.test/listings/1099,220,CAD,South Park,2026-12-25,2026-12-26,new,false,Frame only; tabletop not included.
+Foldable Camping Chair,classifieds-example,,18,CAD,Central,2026-12-15,2026-12-26,new,false,Updated without URL; tests fallback matching.

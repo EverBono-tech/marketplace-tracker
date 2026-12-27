@@ -1,0 +1,33 @@
+{
+  "_notice": "SYNTHETIC FICTIONAL FIXTURES — Uses placeholder non-real postal codes (00010, 00020). No GPS or real locations.",
+  "watchlists": [
+    {
+      "name": "North Coffee Gear",
+      "region_label": "North Synthetic Region",
+      "country": "US",
+      "postal_code": "00010",
+      "radius": 20,
+      "radius_unit": "mi",
+      "keywords": "grinder, espresso, kettle",
+      "max_price": 200,
+      "currency": "USD",
+      "source_filter": null,
+      "refresh_interval_minutes": 60,
+      "enabled": true
+    },
+    {
+      "name": "Coastal Bikes & Tools",
+      "region_label": "Coastal Synthetic Region",
+      "country": "US",
+      "postal_code": "00020",
+      "radius": 30,
+      "radius_unit": "mi",
+      "keywords": "bike, drill, bench",
+      "max_price": 650,
+      "currency": "USD",
+      "source_filter": null,
+      "refresh_interval_minutes": 120,
+      "enabled": true
+    }
+  ]
+}
