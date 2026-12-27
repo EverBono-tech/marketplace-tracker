@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import sqlite3
 from datetime import datetime, timezone
@@ -35,8 +36,17 @@ from .parser import (
 )
 
 DEFAULT_DB_PATH = Path("data") / "marketplace.db"
+DEFAULT_DEMO_DB_PATH = Path("data") / "marketplace-demo.db"
+DEMO_DB_MARKER_KEY = "database_kind"
+DEMO_DB_MARKER_VALUE = "marketplace-tracker-demo"
+SQLITE_HEADER = b"SQLite format 3\x00"
 
 SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS tracker_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS watchlists (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,
@@ -166,6 +176,118 @@ def _parse_keywords(raw: str) -> list[str]:
     return [tok.strip().lower() for tok in re.split(r"[,;]+", raw) if tok.strip()]
 
 
+def _same_path_or_file(path_a: Path, path_b: Path) -> bool:
+    """Return True if two paths resolve to the same target or underlying file."""
+    if path_a.resolve(strict=False) == path_b.resolve(strict=False):
+        return True
+    if path_a.exists() and path_b.exists():
+        try:
+            return os.path.samefile(path_a, path_b)
+        except OSError:
+            return False
+    return False
+
+
+def check_demo_db_target(
+    db_path: Path | str,
+    *,
+    default_user_db: Path | str = DEFAULT_DB_PATH,
+    default_demo_db: Path | str = DEFAULT_DEMO_DB_PATH,
+) -> tuple[bool, bool, str]:
+    """Read-only guard executed before any directory creation or SQLite writes.
+
+    Returns (allowed, is_existing_demo, reason).
+    - Refuses the default user DB path (including resolved aliases/symlinks/hardlinks),
+      directories, SQLite sidecar paths, non-SQLite/unknown files, orphan sidecars,
+      and any existing unmarked/ordinary/legacy SQLite database.
+    """
+    target = Path(db_path)
+    user_default = Path(default_user_db)
+    demo_default = Path(default_demo_db)
+
+    if str(target) == ":memory:":
+        return True, False, "in-memory database"
+
+    if target.name.lower().endswith(("-wal", "-shm", "-journal")):
+        return (
+            False,
+            False,
+            f"'{target}' looks like a SQLite sidecar file; choose a separate database path",
+        )
+
+    if _same_path_or_file(target, user_default):
+        return (
+            False,
+            False,
+            f"'{target}' targets the normal default database ('{user_default}'). "
+            f"Omit --db to use '{demo_default}' or choose a new path with --db",
+        )
+
+    if target.exists() and target.is_dir():
+        return False, False, f"'{target}' is a directory; choose a new database file path"
+
+    sidecars = [Path(f"{target}{suffix}") for suffix in ("-wal", "-shm", "-journal")]
+    existing_sidecars = [p for p in sidecars if p.exists()]
+
+    if not target.exists():
+        if existing_sidecars:
+            return (
+                False,
+                False,
+                f"SQLite sidecar file(s) already exist for '{target}'; choose a new path",
+            )
+        return True, False, "new demo database"
+
+    try:
+        with target.open("rb") as fh:
+            header = fh.read(len(SQLITE_HEADER))
+    except OSError as exc:
+        return False, False, f"could not read '{target}' ({exc}); choose a new path"
+
+    if header != SQLITE_HEADER:
+        return (
+            False,
+            False,
+            f"'{target}' is not a recognized SQLite database file; left untouched",
+        )
+
+    # Open strictly read-only so ordinary/unknown/legacy DBs are never altered.
+    uri = target.resolve().as_uri()
+    query = "mode=ro" if existing_sidecars else "mode=ro&immutable=1"
+    conn: Optional[sqlite3.Connection] = None
+    try:
+        conn = sqlite3.connect(f"{uri}?{query}", uri=True)
+        has_meta = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tracker_meta'"
+        ).fetchone()
+        if not has_meta:
+            return (
+                False,
+                False,
+                f"'{target}' is an existing unmarked or legacy database; left untouched",
+            )
+        row = conn.execute(
+            "SELECT value FROM tracker_meta WHERE key = ?",
+            (DEMO_DB_MARKER_KEY,),
+        ).fetchone()
+        if row is None or row[0] != DEMO_DB_MARKER_VALUE:
+            return (
+                False,
+                False,
+                f"'{target}' is an existing non-demo database; left untouched",
+            )
+        return True, True, "verified demo database"
+    except sqlite3.Error as exc:
+        return (
+            False,
+            False,
+            f"could not inspect '{target}' safely ({exc}); left untouched",
+        )
+    finally:
+        if conn is not None:
+            conn.close()
+
+
 class TrackerDB:
     """Thin SQLite wrapper for listings, price observations/events, watchlists, and source freshness."""
 
@@ -197,6 +319,50 @@ class TrackerDB:
 
     def __exit__(self, *_: object) -> None:
         self.close()
+
+    def is_demo_db(self) -> bool:
+        """Return True only when this database carries the durable demo marker."""
+        row = self.conn.execute(
+            "SELECT value FROM tracker_meta WHERE key = ?",
+            (DEMO_DB_MARKER_KEY,),
+        ).fetchone()
+        return row is not None and row["value"] == DEMO_DB_MARKER_VALUE
+
+    def mark_as_demo_db(self) -> None:
+        """Persist the durable demo-only database marker."""
+        self.conn.execute(
+            """
+            INSERT INTO tracker_meta (key, value)
+            VALUES (?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (DEMO_DB_MARKER_KEY, DEMO_DB_MARKER_VALUE),
+        )
+        self.conn.commit()
+
+    def reset_demo_data(self) -> None:
+        """Transactionally clear all data tables in a verified demo DB without unlinking files."""
+        if not self.is_demo_db():
+            raise ValueError("Refusing to reset a database that is not marked as a demo database.")
+        tables_to_clear = (
+            "price_events",
+            "price_observations",
+            "listings",
+            "watchlists",
+            "source_sync_status",
+        )
+        with self.conn:
+            for table in tables_to_clear:
+                self.conn.execute(f"DELETE FROM {table}")
+            has_seq = self.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'"
+            ).fetchone()
+            if has_seq:
+                placeholders = ", ".join("?" for _ in tables_to_clear)
+                self.conn.execute(
+                    f"DELETE FROM sqlite_sequence WHERE name IN ({placeholders})",
+                    tables_to_clear,
+                )
 
     def _find_existing_for_upsert(
         self,
