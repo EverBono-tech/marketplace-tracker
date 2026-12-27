@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Optional
 
@@ -108,26 +109,29 @@ def cmd_demo(args: argparse.Namespace) -> int:
         print(f"Error: {reason}. Please choose a new demo database path.", file=sys.stderr)
         return 1
 
-    with TrackerDB(db_path) as db:
+    rebuilding = is_existing_demo and args.reset
+    with TrackerDB(db_path) as db, (db.rebuild_demo() if rebuilding else nullcontext()):
         if not is_existing_demo:
             db.mark_as_demo_db()
-        elif args.reset:
-            db.reset_demo_data()
 
         for label, path in (("Batch 1 CSV", batch1), ("Batch 2 CSV", batch2)):
             e, w, err = parse_csv_listings(path.read_text(encoding="utf-8-sig"))
             s = db.import_batch(e)
             s.skipped = len(err)
             _print_summary(label, s.to_dict(), w, err)
+            if rebuilding and (err or s.errors):
+                raise ValueError("Demo fixture import failed during reset.")
         e, w, err = parse_pasted_listings(paste_file.read_text(encoding="utf-8-sig"))
         s = db.import_batch(e)
         s.skipped = len(err)
         _print_summary("Sample paste", s.to_dict(), w, err)
+        if rebuilding and (err or s.errors):
+            raise ValueError("Demo fixture import failed during reset.")
 
         if args.with_watchlists:
             created_wls = load_synthetic_watchlists(db)
             print(f"Synthetic watchlists: created={len(created_wls)}")
-            if fb_file.exists():
+            if rebuilding or fb_file.exists():
                 fe, fw, ferr = parse_pasted_listings(fb_file.read_text(encoding="utf-8-sig"))
                 for item in fe:
                     item.source = "facebook-marketplace"
@@ -136,6 +140,8 @@ def cmd_demo(args: argparse.Namespace) -> int:
                 fs = db.import_batch(fe)
                 fs.skipped = len(ferr)
                 _print_summary("Facebook manual sample (observed)", fs.to_dict(), fw, ferr)
+                if rebuilding and (ferr or fs.errors):
+                    raise ValueError("Demo fixture import failed during reset.")
 
             for wl in db.list_watchlists(enabled_only=True):
                 if not wl.get("postal_code") or not wl.get("radius") or not wl.get("country"):
@@ -154,6 +160,8 @@ def cmd_demo(args: argparse.Namespace) -> int:
                         q,
                         watchlist_id=wl["id"],
                     )
+                    if rebuilding and (not res["ok"] or res["summary"]["errors"]):
+                        raise ValueError(f"Synthetic eBay fixture import failed: {res.get('error') or res['summary']['errors']}")
                     print(
                         f"SYNTHETIC eBay ({wl['name']} / {snap}): ok={res['ok']} "
                         f"inserted={res['summary']['inserted']} updated={res['summary']['updated']} "

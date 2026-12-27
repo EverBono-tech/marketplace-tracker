@@ -6,9 +6,10 @@ import hashlib
 import os
 import re
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 from .models import (
     ImportSummary,
@@ -300,6 +301,7 @@ class TrackerDB:
         self.conn.execute("PRAGMA foreign_keys = ON;")
         self.conn.execute("PRAGMA journal_mode = WAL;")
         self.init_schema()
+        self._rebuilding_demo = False
 
     def init_schema(self) -> None:
         self.conn.executescript(SCHEMA_SQL)
@@ -340,10 +342,13 @@ class TrackerDB:
         )
         self.conn.commit()
 
-    def reset_demo_data(self) -> None:
-        """Transactionally clear all data tables in a verified demo DB without unlinking files."""
-        if not self.is_demo_db():
-            raise ValueError("Refusing to reset a database that is not marked as a demo database.")
+    def _commit_write(self) -> None:
+        if not self._rebuilding_demo:
+            self.conn.commit()
+
+    @contextmanager
+    def rebuild_demo(self) -> Iterator[None]:
+        """Clear and reload a marked demo database in one transaction."""
         tables_to_clear = (
             "price_events",
             "price_observations",
@@ -351,18 +356,26 @@ class TrackerDB:
             "watchlists",
             "source_sync_status",
         )
-        with self.conn:
-            for table in tables_to_clear:
-                self.conn.execute(f"DELETE FROM {table}")
-            has_seq = self.conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'"
-            ).fetchone()
-            if has_seq:
-                placeholders = ", ".join("?" for _ in tables_to_clear)
-                self.conn.execute(
-                    f"DELETE FROM sqlite_sequence WHERE name IN ({placeholders})",
-                    tables_to_clear,
-                )
+        self.conn.execute("BEGIN IMMEDIATE")
+        self._rebuilding_demo = True
+        try:
+            with self.conn:
+                if not self.is_demo_db():
+                    raise ValueError("Refusing to reset a database that is not marked as a demo database.")
+                for table in tables_to_clear:
+                    self.conn.execute(f"DELETE FROM {table}")
+                has_seq = self.conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'"
+                ).fetchone()
+                if has_seq:
+                    placeholders = ", ".join("?" for _ in tables_to_clear)
+                    self.conn.execute(
+                        f"DELETE FROM sqlite_sequence WHERE name IN ({placeholders})",
+                        tables_to_clear,
+                    )
+                yield
+        finally:
+            self._rebuilding_demo = False
 
     def _find_existing_for_upsert(
         self,
@@ -523,7 +536,7 @@ class TrackerDB:
             listing_id = int(cur.lastrowid)
             if item.price_cents is not None:
                 self._record_price_observation(listing_id, item.price_cents, item.currency, seen_at, item.origin)
-            self.conn.commit()
+            self._commit_write()
             return listing_id, "inserted", False, match_warn
 
         listing_id = int(existing["id"])
@@ -595,7 +608,7 @@ class TrackerDB:
             assignments = ", ".join(f"{col} = ?" for col in updates)
             params = list(updates.values()) + [listing_id]
             self.conn.execute(f"UPDATE listings SET {assignments} WHERE id = ?", params)
-            self.conn.commit()
+            self._commit_write()
 
         outcome = "updated" if changed_meaningfully else "duplicate"
         return listing_id, outcome, price_changed, match_warn
@@ -687,7 +700,7 @@ class TrackerDB:
             """,
             (source, integration_mode, ts, ts, status, item_count, notes, ts),
         )
-        self.conn.commit()
+        self._commit_write()
 
     def record_source_sync_outcome(
         self,
@@ -745,7 +758,7 @@ class TrackerDB:
                 attempted_at,
             ),
         )
-        self.conn.commit()
+        self._commit_write()
 
     def list_source_statuses(self) -> list[dict[str, Any]]:
         rows = self.conn.execute(
@@ -934,7 +947,7 @@ class TrackerDB:
             )
         except sqlite3.IntegrityError as exc:
             raise ValueError(f"Watchlist named {fields['name']!r} already exists.") from exc
-        self.conn.commit()
+        self._commit_write()
         return self.get_watchlist(int(cur.lastrowid))  # type: ignore[return-value]
 
     def get_watchlist(self, watchlist_id: int) -> Optional[dict[str, Any]]:

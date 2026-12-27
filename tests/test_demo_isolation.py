@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -29,10 +30,11 @@ def _run_cli(
     cwd: Path,
     *args: str,
     stdin_text: str | None = None,
+    project_root: Path = PROJECT_ROOT,
 ) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     existing = env.get("PYTHONPATH", "")
-    env["PYTHONPATH"] = f"{PROJECT_ROOT}{os.pathsep}{existing}" if existing else str(PROJECT_ROOT)
+    env["PYTHONPATH"] = f"{project_root}{os.pathsep}{existing}" if existing else str(project_root)
     return subprocess.run(
         [sys.executable, "-m", "marketplace_tracker", *args],
         cwd=str(cwd),
@@ -252,6 +254,40 @@ class DemoIsolationTests(unittest.TestCase):
                 titles = {item["title"] for item in db.list_listings()}
                 self.assertNotIn("Temp Demo Extra", titles)
                 self.assertEqual(len(titles), 17)
+
+    def test_failed_reset_preserves_demo_edits_and_normal_database(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            checkout = work / "checkout"
+            shutil.copytree(PROJECT_ROOT / "marketplace_tracker", checkout / "marketplace_tracker")
+            shutil.copytree(PROJECT_ROOT / "fixtures", checkout / "fixtures")
+            demo_args = ("--db", "data/marketplace-demo.db")
+            for args, text in (
+                (("paste",), "Title: Fictional Saved Desk\nPrice: 120 CAD\n"),
+                (("demo", "--with-watchlists"), None),
+                ((*demo_args, "update", "1", "--favorite", "--notes", "Keep this fictional note"), None),
+            ):
+                result = _run_cli(work, *args, stdin_text=text, project_root=checkout)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+            before = _run_cli(work, *demo_args, "list", "--json", project_root=checkout)
+            self.assertEqual(before.returncode, 0, before.stderr)
+            self.assertIn("Keep this fictional note", before.stdout)
+            normal_db = work / "data" / "marketplace.db"
+            normal_hash = _sha256(normal_db)
+            demo_db = work / "data" / "marketplace-demo.db"
+            demo_hash = _sha256(demo_db)
+
+            # Fail the second fixture read after the first batch has been imported.
+            (checkout / "fixtures" / "sample_listings_update.csv").unlink()
+            failed = _run_cli(work, "demo", "--reset", "--with-watchlists", project_root=checkout)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("sample_listings_update.csv", failed.stderr)
+            self.assertEqual(_sha256(normal_db), normal_hash)
+            self.assertEqual(_sha256(demo_db), demo_hash)
+            after = _run_cli(work, *demo_args, "list", "--json", project_root=checkout)
+            self.assertEqual(after.returncode, 0, after.stderr)
+            self.assertEqual(json.loads(after.stdout), json.loads(before.stdout))
 
     def test_demo_reset_refuses_orphan_sidecar_only_path(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
