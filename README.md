@@ -19,21 +19,23 @@ Requires Python 3.10+ (tested on Python 3.14.6). No third-party packages or syst
 
 ### 1. Load the fictional demo and print a digest
 
+**Use a dedicated demo database.** `--reset` deletes the selected database before loading fixtures. Never use it on a database containing listings you want to keep. The commands below target `data/marketplace-demo.db`, not the default `data/marketplace.db`. If that demo path already contains anything you want to keep, choose a new filename and use it in both commands.
+
 ```bash
 # Base CSV + paste demo
-python -m marketplace_tracker demo --reset --since 2026-12-20
+python -m marketplace_tracker --db data/marketplace-demo.db demo --reset --since 2026-12-20
 
 # Full demo including synthetic watchlists, Facebook manual sample (observed),
 # and offline SYNTHETIC eBay Browse local pickup snapshots
-python -m marketplace_tracker demo --reset --with-watchlists --since 2026-12-20
+python -m marketplace_tracker --db data/marketplace-demo.db demo --reset --with-watchlists --since 2026-12-20
 ```
 
-This creates `data/marketplace.db` (ignored by Git), imports fictional fixtures from `fixtures/`, verifies deduplication, idempotent price events, watchlist matching, source freshness, and prints a Markdown digest.
+This creates `data/marketplace-demo.db` (ignored by Git), imports fictional fixtures from `fixtures/`, verifies deduplication, idempotent price events, watchlist matching, source freshness, and prints a Markdown digest.
 
 ### 2. Run the local web UI
 
 ```bash
-python -m marketplace_tracker serve
+python -m marketplace_tracker --db data/marketplace-demo.db serve
 ```
 
 Open `http://127.0.0.1:8765/` in your browser. The server binds strictly to localhost (`127.0.0.1`, `localhost`, or `::1`).
