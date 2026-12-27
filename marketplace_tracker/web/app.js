@@ -376,6 +376,7 @@
     document.getElementById("wl-currency").value = wl.currency || "";
     document.getElementById("wl-interval").value = String(wl.refresh_interval_minutes || 60);
     document.getElementById("wl-enabled").checked = Boolean(wl.enabled);
+    document.getElementById("wl-name").focus();
   }
 
   async function loadWatchlists() {
@@ -434,6 +435,7 @@
                 type: "button",
                 className: "btn btn-ghost btn-small",
                 text: "Edit",
+                id: `wl-edit-${wl.id}`,
                 onClick: () => editWatchlist(wl),
               }),
               el("button", {
@@ -800,12 +802,18 @@
           showToast("Watchlist saved");
         }
         resetWatchlistForm();
+        document.getElementById("wl-name").focus();
         await Promise.all([loadMeta(), loadWatchlists(), loadSources()]);
       } catch (err) {
         showToast(err.message);
       }
     });
-    document.getElementById("wl-cancel-btn").addEventListener("click", resetWatchlistForm);
+    document.getElementById("wl-cancel-btn").addEventListener("click", () => {
+      const editId = document.getElementById("wl-edit-id").value;
+      resetWatchlistForm();
+      const editButton = document.getElementById(`wl-edit-${editId}`);
+      (editButton || document.getElementById("wl-name")).focus();
+    });
     document.getElementById("wl-load-demo").addEventListener("click", async () => {
       try {
         const res = await api("/api/watchlists/demo", { method: "POST", body: JSON.stringify({}) });
