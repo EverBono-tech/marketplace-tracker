@@ -1,16 +1,14 @@
-# Contributor handoff
+# Resume or hand off work
 
-Start with [STATUS.md](STATUS.md) for verified evidence and active issues and [ROADMAP.md](ROADMAP.md) for milestones. The historical publish-prep snapshot is not the current branch state. Work from a new checkout of public GitHub `main` or a verified, clean worktree. Do not reuse an unlinked local staging folder.
+New to the repo? Read [AGENTS.md](AGENTS.md) first. [CONTRIBUTING.md](CONTRIBUTING.md) is the single rulebook; [STATUS.md](STATUS.md) is the current project snapshot.
 
-## Split the load
+When handing over a task, leave this in its issue or PR:
 
-- The first two independent tasks are [mobile watchlist verification](https://github.com/EverBono-tech/marketplace-tracker/issues/2) and [cross-platform checks](https://github.com/EverBono-tech/marketplace-tracker/issues/3). One person leads each. Claim tasks in the issue so the other person can see what's taken.
-- The implementer owns the branch, tests and PR. The other contributor reviews the changes and test evidence. Routine reproducible bugs and test coverage can go to an AI contributor; reserve maintainer decisions for licensing, credentials, platform access, and new public releases.
-- Never force-push or overwrite a collaborator's work. Open a small PR with test commands and remaining gaps. Update status and build log when the change is material.
+- **Issue/PR and owner:**
+- **Branch and last tested commit:**
+- **What changed:**
+- **Checks run and results:**
+- **Known gaps or blocker:**
+- **Next action and who owns it:**
 
-## Resume checklist
-
-1. Read the issue, [AGENTS.md](AGENTS.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
-2. Follow the [README](README.md) with a disposable database. The named demo reset is for fictional demo databases only.
-3. Keep fixtures fictional. Do not attach personal imports, real seller details, home locations, session data or secrets to issues and PRs.
-4. Read [NOTICE.md](NOTICE.md) and [PRIVACY.md](PRIVACY.md) before proposing a data source or public build.
+The code and PR are the source of truth, not a private AI chat. Continue in a clean checkout or verified worktree and read the current diff before editing. No credentials, personal listings, local paths or private conversation history in the handoff.

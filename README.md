@@ -4,7 +4,7 @@ A local-first, source-neutral tracker for secondhand marketplace listings built 
 
 This project is designed for personal organization using **pasted listing details** and **CSV imports**. Facebook Marketplace is manual-only, and eBay refresh is simulated. Documented, authorized integrations can be added later.
 
-**Start here:** [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Use and licensing notices](NOTICE.md) · [Local data handling](PRIVACY.md)
+**Start here:** [Collaborator and agent quick start](AGENTS.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Use and licensing notices](NOTICE.md) · [Local data handling](PRIVACY.md)
 
 ## Non-Goals & Privacy Boundaries
 

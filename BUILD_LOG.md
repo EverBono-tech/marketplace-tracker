@@ -11,3 +11,4 @@ Short dated entries only. Keep durable decisions in `README.md`, `CONTRIBUTING.m
 - Completed independent local demo QA, including browser verification of the demo notice and the stale/error warning. The public verification summary is in [STATUS.md](STATUS.md).
 
 - Published the runnable fictional demo and re-verified it from a clean Windows clone. Added the roadmap, two first-contribution issues, public use and data notices, and a current handoff. No runtime changes.
+- Consolidated contributor procedures in `CONTRIBUTING.md`, with `AGENTS.md` as the first stop and a short issue/PR handoff template.

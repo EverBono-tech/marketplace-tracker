@@ -1,24 +1,10 @@
-# AGENTS.md
+# Start here: collaborate on Marketplace Tracker
 
-Instructions for every human or AI contributor working in this repository.
+Read this file first if you are new to the project or are an AI agent picking up a task.
 
-## Before You Start
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md), the shared rulebook for people and agents.
+2. Read [STATUS.md](STATUS.md) for the verified baseline and current tasks. Check [open issues](https://github.com/EverBono-tech/marketplace-tracker/issues) and [open PRs](https://github.com/EverBono-tech/marketplace-tracker/pulls) before choosing work.
+3. Confirm the issue is available and who owns it with the person directing you. Do not claim, comment, or open a public PR on someone's behalf unless they asked you to. Do not begin changes until the task and boundaries are clear.
+4. Work on a branch from current `main`, use the fictional demo, and open a small, tested PR. No direct pushes to `main`, force-pushes, release work, or live data without the approval described in the rulebook.
 
-1. Read [STATUS.md](STATUS.md) and run `git status`.
-2. Pull the latest `main` before starting new work, then create an issue-scoped branch (e.g. `feat/<issue-slug>` or `fix/<issue-slug>`).
-3. Claim a separate issue from the other contributor to avoid overlapping edits.
-
-## Safety & Git Rules
-
-- Never wipe, reset, force-push, or overwrite another contributor's branch.
-- Do not merge unresolved concurrent edits or bypass PR review.
-- Keep local databases (`data/`), real listings, personal imports (`local_*`), local paths, private settings, credentials, API keys, and caches out of Git.
-- Never add live scraping, burner accounts, marketplace logins, cookie reuse, or restriction bypasses. Use documented, authorized integrations only after explicit approval.
-- Keep all committed fixtures fictional (`*.example.test` URLs, placeholder non-real postal codes, no seller/contact/GPS data).
-
-## Finishing Meaningful Work
-
-- Run `python -m unittest discover -s tests -v` (and `node --check marketplace_tracker/web/app.js` if UI JS changed).
-- Update [STATUS.md](STATUS.md) and add a short dated entry to [BUILD_LOG.md](BUILD_LOG.md) in the **same PR** as meaningful code or doc changes.
-- Keep durable design decisions in `README.md` or `CONTRIBUTING.md`, not buried in `BUILD_LOG.md`.
-- Keep `BUILD_LOG.md` entries short, with no local absolute paths, private settings, or stale claims.
+Fast first task: [#2 Mobile watchlist](https://github.com/EverBono-tech/marketplace-tracker/issues/2), if unclaimed. For a short restart on an existing task, see [HANDOFF.md](HANDOFF.md).
