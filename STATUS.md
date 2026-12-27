@@ -1,38 +1,25 @@
-# Project Status
+# Marketplace Tracker status
 
-## Tested Baseline
+**Last verified: December 26, 2026 (US Eastern).** This is the starting point for contributors returning later. [Roadmap](ROADMAP.md) sets direction; [Build log](BUILD_LOG.md) records what shipped; [Handoff](HANDOFF.md) explains how to resume.
 
-- **Version:** `0.1.0` (Python 3.10+ stdlib + SQLite + localhost web UI; zero external dependencies)
-- **Demo & Fixtures:** Fictional CSV, pasted-listing, manual Facebook capture, synthetic watchlists (`00010`, `00020`), and offline synthetic eBay Browse snapshots (`*.example.test`)
-- **Automated Tests:** `24` unittest cases passing (`python -m unittest discover -s tests -v`), JS syntax passing (`node --check marketplace_tracker/web/app.js`)
-- **Privacy & Integration Boundaries:** No live scraping, logins, cookies, API credentials, GPS coordinates, or remote calls; `facebook-marketplace` is manual-only (`observed`); `ebay-browse` live calls remain disabled until approved access exists
+## Shipped and verified
 
-## Work in Progress / Owner
+- Public GitHub `main` has the runnable **0.1.0 fictional-data demo**, first published at [`fe4efe0`](https://github.com/EverBono-tech/marketplace-tracker/commit/fe4efe02ede389ff4ded71660134289de3f1a4d6).
+- On a fresh Windows clone: **24 tests passed**; JavaScript syntax passed; dashboard and digest returned HTTP 200 locally. The full demo had 17 listings, two watchlists, and four sample price drops.
+- No hosted service, connected live feed, or public marketplace dataset. Facebook Marketplace is manual-only; eBay uses a synthetic provider.
+- [Use and licensing notices](NOTICE.md) and [local data handling](PRIVACY.md) describe this build. An open-source code license is not selected.
 
-- **Implementation:** Gemini completed ordinals 1–4 (MVP, ZIP watchlists, contributor handoff, and disclaimers).
-- **Independent QA:** Codex passed the local fictional demo and verified the visible banner. See [QA_REPORT.md](QA_REPORT.md) for the pinned snapshot and verification limits.
+## Next contributions
 
-## Branch / PR
+| Scope | Proposed lead | Done when |
+| --- | --- | --- |
+| [#2 Mobile watchlist](https://github.com/EverBono-tech/marketplace-tracker/issues/2) | Co-maintainer or first community contributor | Add, edit, cancel, and validation work on a phone-width viewport and with the keyboard. |
+| [#3 Cross-platform smoke checks](https://github.com/EverBono-tech/marketplace-tracker/issues/3) | A different contributor; the project assistant can handle implementation when dispatched | Automated checks run the fictional demo and test suite across Windows, macOS, and Linux. |
+| Code license and any public distribution decision | Maintainers together | Rights and desired terms are confirmed before adding an explicit license. |
+| Live provider | Separate future owner | Documented access and data-use permission verified before enablement. |
 
-- **Branch:** `main` (unborn branch — no commits yet, no remote configured, no PR opened, no collaborators invited)
+These are suggested roles, not assignments or invitations. Claim an issue before coding and ask the other maintainer to review. If nobody owns a task, leave it open rather than making the project owner do it automatically.
 
-## Open Decisions
+## Still unverified
 
-1. **Multi-watchlist distances:** Keep one `distance_value`/`distance_unit` per listing for now, or add a `watchlist_listing_distances` join table if future live providers return distinct distances per watchlist postal code.
-2. **Staleness threshold:** Default `stale_after_minutes` is `1440` (24h); decide whether to derive it from each watchlist's `refresh_interval_minutes`.
-3. **Default currency option:** Bare `$80` currently stays `currency unknown`; decide whether to add an optional user/watchlist default currency flag.
-4. **License & CI:** Choose a public repo license (e.g., MIT) and decide whether to add a GitHub Actions workflow running `python -m unittest discover -s tests -v` before publishing.
-5. **Live eBay enrollment gate:** Agree on env-var-only credential handling and rate-limit budget before implementing approved OAuth access.
-
-## Exact Next Action
-
-1. Review the independent audit in [QA_REPORT.md](QA_REPORT.md) before the initial commit.
-2. Choose a license and review open decisions above.
-3. Make the initial commit on `main`, create the private or public GitHub remote when approved, then have each contributor claim separate issues on issue-scoped branches.
-
-## Verification
-
-- `python -m unittest discover -s tests -v` -> `Ran 24 tests — OK`
-- `node --check marketplace_tracker/web/app.js` -> exit code `0`
-- Clean fresh-copy check (32 publishable files only; excluded `.git`, `data/`, caches, `.db`/`.pyc`) -> `24` tests `OK`, `JS_EXIT=0`, `DEMO_EXIT=0`, `META_COUNTS: {'total': 17, 'favorites': 4, 'watching': 3, 'watchlists': 2}`, `DIGEST_TOTALS`: `17` active, `3` nearby confirmed, `13` distance unknown, `4` price drops, `1` other change, `4` watching, `6` sources (`0` stale/error/unsynced), `13` with unknowns; temp copy removed
-- **Independent browser check:** All four tabs, Digest sub-tabs, the demo notice at desktop and narrow widths, and the stale/error warning. See the audit for remaining coverage limits.
+Non-Windows installs, a full interactive mobile watchlist flow, and live integrations. The current update is documentation only; it does not change the tested application. Verify the latest state on GitHub before relying on this snapshot.

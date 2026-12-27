@@ -2,7 +2,9 @@
 
 A local-first, source-neutral tracker for secondhand marketplace listings built with the Python standard library and SQLite.
 
-This project is designed for personal organization using **pasted listing details** and **CSV imports**. Facebook Marketplace is a plausible future source, not a confirmed integration. Documented, authorized integrations can be added later.
+This project is designed for personal organization using **pasted listing details** and **CSV imports**. Facebook Marketplace is manual-only, and eBay refresh is simulated. Documented, authorized integrations can be added later.
+
+**Start here:** [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Use and licensing notices](NOTICE.md) · [Local data handling](PRIVACY.md)
 
 ## Non-Goals & Privacy Boundaries
 
@@ -96,7 +98,7 @@ python -m marketplace_tracker digest --since 2026-12-20 --json
 - **Verify at the source:** Asking prices, currency, distance, availability, listing dates, and status can be incomplete, inaccurate, or stale. Always verify details directly at the original source before making any decision or transaction.
 - **No endorsement or guarantee:** Do not treat listings, filters, price deltas, or digests as an endorsement, valuation, authentication, safety check, or guarantee of any item or source.
 - **Personal data & credentials:** Do not collect, store, or commit personal data, seller/contact details, account details, session cookies, tokens, API keys, or private listings.
-- **Code license vs. upstream data permissions:** No open-source license has been selected yet for this repository's **application code** (a license decision requires owner approval before publishing). Separate from any code license, this project does **not** grant permission to access, reuse, copy, or redistribute third-party marketplace data, trademarks, or APIs — upstream sources remain governed by their own terms and permissions.
+- **Code license vs. upstream data permissions:** No open-source license has been selected yet for this repository's **application code** (public source does not by itself grant an open-source license). Separate from any code license, this project does **not** grant permission to access, reuse, copy, or redistribute third-party marketplace data, trademarks, or APIs — upstream sources remain governed by their own terms and permissions.
 - **Scope & limits:** This section states the project's intended scope and known limits transparently; it is informational only and does **not** constitute legal advice or create legal protection.
 
 Pass `--db path/to/file.db` before the subcommand to use a different SQLite file.

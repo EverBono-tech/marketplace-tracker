@@ -40,6 +40,6 @@ The public repo has a working, local-first Python/SQLite demo: paste and CSV imp
 
 ## How we keep it active
 
-Use [Issues](../../issues) for suggestions and scoped tasks. Claim one issue per contributor, work from current main on separate branches, and review each other's PRs. Update [STATUS.md](STATUS.md) and [BUILD_LOG.md](BUILD_LOG.md) with meaningful changes; update this roadmap when priorities or access change. Aim for a short weekly triage, not a release for the sake of releasing. Keep real listings, home locations, account data, and credentials out of public issues, screenshots, fixtures and PRs.
+Use [Issues](https://github.com/EverBono-tech/marketplace-tracker/issues) for suggestions and scoped tasks. Claim one issue per contributor, work from current main on separate branches, and review each other's PRs. Update [STATUS.md](STATUS.md) and [BUILD_LOG.md](BUILD_LOG.md) with meaningful changes; update this roadmap when priorities or access change. Aim for a short weekly triage, not a release for the sake of releasing. Keep real listings, home locations, account data, and credentials out of public issues, screenshots, fixtures and PRs.
 
-**First contribution:** using fictional fixtures, make the watchlist form easier to operate at phone width. Keep a single testable scope: add/edit/cancel without horizontal scrolling, preserve the entered values on validation errors, and test keyboard focus.
+**First contribution:** [Issue #2](https://github.com/EverBono-tech/marketplace-tracker/issues/2) is to make the watchlist form easier to operate at phone width using fictional fixtures. Keep a single testable scope: add/edit/cancel without horizontal scrolling, preserve the entered values on validation errors, and test keyboard focus.
