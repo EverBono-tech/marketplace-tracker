@@ -6,6 +6,7 @@
 
 - Public GitHub `main` has the runnable **0.1.0 fictional-data demo**, first published at [`fe4efe0`](https://github.com/EverBono-tech/marketplace-tracker/commit/fe4efe02ede389ff4ded71660134289de3f1a4d6).
 - On a fresh Windows clone: **24 tests passed**; JavaScript syntax passed; dashboard and digest returned HTTP 200 locally. The full demo had 17 listings, two watchlists, and four sample price drops.
+- **PR #4 (`docs/isolate-demo-database`)** isolates the CLI demo database: normal commands still default to `data/marketplace.db`, `demo` defaults to `data/marketplace-demo.db`, a read-only guard blocks existing ordinary/unknown/legacy/unmarked databases and default-DB aliases with or without `--reset`, and repeat `demo --reset` transactionally rebuilds only marked demo DBs without unlinking files or sidecars (**32 tests passing** on Windows).
 - No hosted service, connected live feed, or public marketplace dataset. Facebook Marketplace is manual-only; eBay uses a synthetic provider.
 - [Use and licensing notices](NOTICE.md) and [local data handling](PRIVACY.md) describe this build. An open-source code license is not selected.
 

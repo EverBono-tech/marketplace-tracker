@@ -19,8 +19,10 @@ Requires Python 3.10+ (tested on Python 3.14.6). No third-party packages or syst
 
 ### 1. Load the fictional demo and print a digest
 
+**Dedicated demo database by default.** Normal commands still default to `data/marketplace.db`, while `demo` defaults to `data/marketplace-demo.db`. For safety, `demo` refuses to alter or reset `data/marketplace.db` (including aliases) or any existing ordinary, unknown, or legacy/unmarked database — with or without `--reset` — and asks you to choose a new path. New demo databases are marked in `tracker_meta`, so repeat `demo --reset` safely rebuilds the marked demo database in a SQLite transaction without unlinking the file or its `-wal`/`-shm` sidecars. If you have an older unmarked `data/marketplace-demo.db`, pass a fresh path with `--db` (for example `data/marketplace-demo-2.db`).
+
 ```bash
-# Base CSV + paste demo
+# Base CSV + paste demo (defaults to data/marketplace-demo.db)
 python -m marketplace_tracker demo --reset --since 2026-12-20
 
 # Full demo including synthetic watchlists, Facebook manual sample (observed),
@@ -28,12 +30,12 @@ python -m marketplace_tracker demo --reset --since 2026-12-20
 python -m marketplace_tracker demo --reset --with-watchlists --since 2026-12-20
 ```
 
-This creates `data/marketplace.db` (ignored by Git), imports fictional fixtures from `fixtures/`, verifies deduplication, idempotent price events, watchlist matching, source freshness, and prints a Markdown digest.
+This creates `data/marketplace-demo.db` (ignored by Git), imports fictional fixtures from `fixtures/`, verifies deduplication, idempotent price events, watchlist matching, source freshness, and prints a Markdown digest.
 
 ### 2. Run the local web UI
 
 ```bash
-python -m marketplace_tracker serve
+python -m marketplace_tracker --db data/marketplace-demo.db serve
 ```
 
 Open `http://127.0.0.1:8765/` in your browser. The server binds strictly to localhost (`127.0.0.1`, `localhost`, or `::1`).
